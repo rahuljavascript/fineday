@@ -9,10 +9,12 @@ CREATE TABLE tasks (
 
 -- createTask with RETURNING *
 INSERT INTO tasks (title, description) 
-VALUES ('My first task', 'This is the description of the task');
+VALUES ('My first task', 'This is the description of the task')
+RETURNING *;
 
 INSERT INTO tasks (title, description) 
-VALUES ('2nd', 'yet another task');
+VALUES ('2nd', 'yet another task')
+RETURNING *;
 
 -- Find all with no filter
 
@@ -58,14 +60,15 @@ RETURNING *;
 -- remove task
 DELETE
 FROM tasks
-WHERE id = 'f304607f-eca6-42f2-8194-4834a5ce00ab';
+WHERE id = 'f304607f-eca6-42f2-8194-4834a5ce00ab'
 RETURNING *;
 
 -- comments 3 check point  answer
     -- 1.  Because our data base can be updated from other source/service also.
     -- 2.  It's the job of service to return 404 and code can know by return as Delete 0
     -- 3.  If we don't give id in update then it will update all rows of the 'relation/table' 
-    --     to avoid happening such things we can use BEGIN; and ROLLBACK;
-    -- BEGIN; When we write any query after BEGIN; it will be in transaction 
-    -- and it will not premanentely update untill we write COMMIT; 
-    -- and if we have to revert we can write ROLLBACK; so queries from BEGIN; to ROLLBACK; will be reverted
+    --      to avoid happening such things we can use BEGIN; and ROLLBACK;
+    --      When we write any query after BEGIN; it will be in transaction 
+    --      and it will not premanentely update untill we write COMMIT; other connections can't see your changes
+    --      Only our session sees them. This is called "Isolation" in ACID
+    --      and if we have to revert we can write ROLLBACK; so queries from BEGIN; to ROLLBACK; will be reverted.
