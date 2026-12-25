@@ -1,0 +1,169 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "d3a1c319-4c52-4147-a41a-0efbb9a0b625",
+  "prevIds": [
+    "859a6c8b-b2a6-471a-96e2-5e89efd19a12"
+  ],
+  "footprints": [
+    {
+      "statementType": "drop_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "tasks"
+      ],
+      "writes": [
+        "s|ck|public.tasks.books_title_length",
+        "n|ck|public.tasks.books_title_length",
+        "e|ck|public.tasks.books_title_length",
+        "n|con|public.tasks.books_title_length"
+      ],
+      "reads": [
+        "n|tbl|public.tasks",
+        "n|sch|public",
+        "e|col|public.tasks.title"
+      ]
+    },
+    {
+      "statementType": "drop_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "tasks"
+      ],
+      "writes": [
+        "s|ck|public.tasks.books_description_length",
+        "n|ck|public.tasks.books_description_length",
+        "e|ck|public.tasks.books_description_length",
+        "n|con|public.tasks.books_description_length"
+      ],
+      "reads": [
+        "n|tbl|public.tasks",
+        "n|sch|public",
+        "e|col|public.tasks.description"
+      ]
+    },
+    {
+      "statementType": "drop_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "tasks"
+      ],
+      "writes": [
+        "s|ck|public.tasks.books_status_check",
+        "n|ck|public.tasks.books_status_check",
+        "e|ck|public.tasks.books_status_check",
+        "n|con|public.tasks.books_status_check"
+      ],
+      "reads": [
+        "n|tbl|public.tasks",
+        "n|sch|public",
+        "e|col|public.tasks.status"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "tasks"
+      ],
+      "writes": [
+        "s|ck|public.tasks.tasks_title_length",
+        "n|ck|public.tasks.tasks_title_length",
+        "e|ck|public.tasks.tasks_title_length",
+        "n|con|public.tasks.tasks_title_length"
+      ],
+      "reads": [
+        "n|tbl|public.tasks",
+        "n|sch|public",
+        "n|col|public.tasks.title"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "tasks"
+      ],
+      "writes": [
+        "s|ck|public.tasks.tasks_description_length",
+        "n|ck|public.tasks.tasks_description_length",
+        "e|ck|public.tasks.tasks_description_length",
+        "n|con|public.tasks.tasks_description_length"
+      ],
+      "reads": [
+        "n|tbl|public.tasks",
+        "n|sch|public",
+        "n|col|public.tasks.description"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "tasks"
+      ],
+      "writes": [
+        "s|ck|public.tasks.tasks_status_check",
+        "n|ck|public.tasks.tasks_status_check",
+        "e|ck|public.tasks.tasks_status_check",
+        "n|con|public.tasks.tasks_status_check"
+      ],
+      "reads": [
+        "n|tbl|public.tasks",
+        "n|sch|public",
+        "n|col|public.tasks.status"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tasks",
+        "name": "tasks_title_length",
+        "value": "length(\"title\") BETWEEN 1 AND 100",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tasks",
+        "name": "tasks_description_length",
+        "value": "length(\"description\") BETWEEN 0 AND 500",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tasks",
+        "name": "tasks_status_check",
+        "value": "\"status\" IN ('OPEN', 'IN_PROGRESS', 'DONE')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "drop",
+      "key": "checks\u0000[\"public\",\"tasks\",\"books_title_length\"]"
+    },
+    {
+      "op": "drop",
+      "key": "checks\u0000[\"public\",\"tasks\",\"books_description_length\"]"
+    },
+    {
+      "op": "drop",
+      "key": "checks\u0000[\"public\",\"tasks\",\"books_status_check\"]"
+    }
+  ]
+}
