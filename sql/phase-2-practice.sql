@@ -33,14 +33,14 @@ WHERE status = 'IN_PROGRESS';
 -- find all with search only (title or description case-insensitive)
 SELECT *
 FROM tasks
-WHERE title ILIKE '%first%' OR description ILIKE '%descption%';
+WHERE title ILIKE '%first%' OR description ILIKE '%first%';
 
 
 -- find all with status and search
 SELECT *
 FROM tasks
-WHERE status = 'OPEN'
-      AND title LIKE '%tasks%' OR description LIKE '%yet%';
+WHERE status = 'OPEN' 
+    AND (title LIKE '%yet%' OR description LIKE '%yet%');
 
 
 -- find task
@@ -52,15 +52,20 @@ WHERE id = 'f304607f-eca6-42f2-8194-4834a5ce00ab';
 
 UPDATE tasks
 SET status = 'IN_PROGRESS'
-WHERE id = 'f304607f-eca6-42f2-8194-4834a5ce00ab';
+WHERE id = 'f304607f-eca6-42f2-8194-4834a5ce00ab'
+RETURNING *;
 
 -- remove task
 DELETE
 FROM tasks
 WHERE id = 'f304607f-eca6-42f2-8194-4834a5ce00ab';
+RETURNING *;
 
 -- comments 3 check point  answer
     -- 1.  Because our data base can be updated from other source/service also.
     -- 2.  It's the job of service to return 404 and code can know by return as Delete 0
     -- 3.  If we don't give id in update then it will update all rows of the 'relation/table' 
-    --     to avoid happening such things I need to look into BEGIN and ROLLBACK 
+    --     to avoid happening such things we can use BEGIN; and ROLLBACK;
+    -- BEGIN; When we write any query after BEGIN; it will be in transaction 
+    -- and it will not premanentely update untill we write COMMIT; 
+    -- and if we have to revert we can write ROLLBACK; so queries from BEGIN; to ROLLBACK; will be reverted
