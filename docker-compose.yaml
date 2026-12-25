@@ -1,0 +1,36 @@
+services:
+  postgres:
+    image: postgres:17 # which software and version to download
+    container_name: taskflow-postgres # A readable name for the container
+    environment: # settings passed into the container
+      POSTGRES_USER: taskflow
+      POSTGRES_PASSWORD: taskflow
+      POSTGRES_DB: taskflow
+    ports:
+      - "5432:5432" # "port on mac : port inside container"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data # keep the data when the container is deleted
+    healthcheck: # How docker checks the database is ready
+      test: ["CMD-SHELL", "pg_isready -U taskflow -d taskflow"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:7
+    container_name: taskflow-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    command: ["redis-server", "--appendonly", "yes"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 1m30s
+      timeout: 30s
+      retries: 5
+      start_period: 30s
+
+volumes:
+  postgres_data: # declare it at the top level
+  redis_data:
