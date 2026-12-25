@@ -26,7 +26,7 @@ Start applying after **v1**; don't wait until you feel "ready".
 ### Phase 0: Setup ✅
 - [x] NestJS project, structure, dependency injection basics
 - [x] Docker Compose: Postgres + Redis (volumes, healthchecks)
-- [x] Tooling: Bruno, VS Code debugger, Prettier/ESLint
+- [x] Tooling: Bruno, VS Code debugger, Prettier/oxlint
 
 ### Phase 1: REST API fundamentals ✅
 - [x] Modules, controllers, services, dependency injection
@@ -71,7 +71,7 @@ Start applying after **v1**; don't wait until you feel "ready".
 - [ ] Background jobs with BullMQ (due-date reminders, retries)
 
 ### Phase 7: Testing
-- [ ] Unit tests with mocked providers (Jest)
+- [ ] Unit tests with mocked providers (Vitest)
 - [ ] End-to-end tests with Supertest
 - [ ] Testcontainers (real Postgres/Redis in tests)
 
