@@ -46,7 +46,7 @@ export class TasksController {
 
   @HttpCode(HttpStatus.NO_CONTENT)
   @Delete(':id')
-  removeTask(@Param('id', ParseUUIDPipe) id: string): Promise<Task> {
+  removeTask(@Param('id', ParseUUIDPipe) id: string): Promise<void> {
     return this.taskService.removeTask(id);
   }
 }

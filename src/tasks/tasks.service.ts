@@ -67,7 +67,7 @@ export class TasksService {
       changes.status = status;
     }
 
-    if(Object.keys(changes).length === 0) {
+    if (Object.keys(changes).length === 0) {
       return this.findTask(id);
     }
 
@@ -84,7 +84,7 @@ export class TasksService {
     return updated;
   }
 
-  async removeTask(id: string): Promise<Task> {
+  async removeTask(id: string): Promise<void> {
     const [deleted] = await this.db
       .delete(tasks)
       .where(eq(tasks.id, id))
@@ -93,6 +93,5 @@ export class TasksService {
     if (!deleted) {
       throw new NotFoundException(`Task with id ${id} not found`);
     }
-    return deleted;
   }
 }
