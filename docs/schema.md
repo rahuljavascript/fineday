@@ -5,8 +5,10 @@ erDiagram
     projects ||..o{ project_members : has
     projects ||..o{ tasks : contains
     projects ||..o{ project_labels : defines
-    tasks ||..o{ task_labels : tagged_with
     users o|..o{ tasks : assigned_to
+    tasks ||..o{ task_labels : has
+    project_labels ||..o{task_label : "used in"
+    
 
     users {
         uuid id PK
@@ -42,16 +44,15 @@ erDiagram
 
     project_labels {
         uuid id PK "default gen_random_uuid()"
-        text name "NOT NULL unique"
+        text name "NOT NULL unique per project"
         text colour
         uuid project_id FK
     }
 
     task_labels {
-        uuid id PK "default gen_random_uuid()"
-        text name
-        text colour
-        uuid tasks_id FK
+        uuid label_id PK,FK
+        uuid task_id PK,FK
+        
     }
 
 ```
