@@ -1,4 +1,8 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 
 import type { CreateTaskDto } from './dto/create-task.dto.js';
 import type { GetTaskFilterDto } from './dto/get-task-filter.dto.js';
@@ -45,8 +49,10 @@ export class TasksService {
 
       return created;
     } catch (error) {
-      if(pgErrorCode(error) === PG_FOREIGN_KEY_VIOLATION) {
-        throw new BadRequestException(`Project with projectId = ${projectId} does not exists`)
+      if (pgErrorCode(error) === PG_FOREIGN_KEY_VIOLATION) {
+        throw new BadRequestException(
+          `Project with projectId = ${projectId} does not exists`,
+        );
       }
       throw error;
     }
