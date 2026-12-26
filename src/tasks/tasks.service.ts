@@ -64,7 +64,7 @@ export class TasksService {
     }
 
     if (status !== undefined) {
-      changes.description = status;
+      changes.status = status;
     }
 
     if(Object.keys(changes).length === 0) {
@@ -73,7 +73,7 @@ export class TasksService {
 
     const [updated] = await this.db
       .update(tasks)
-      .set({ title, description, status })
+      .set(changes)
       .where(eq(tasks.id, id))
       .returning();
 
