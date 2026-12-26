@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 
 import type { CreateTaskDto } from './dto/create-task.dto.js';
 import type { GetTaskFilterDto } from './dto/get-task-filter.dto.js';
@@ -8,6 +8,7 @@ import type { Database } from '../db/database.js';
 import { type Task, tasks } from '../db/schema.js';
 import { and, eq, ilike, or } from 'drizzle-orm';
 import type { UpdateTaskDto } from './dto/update-task.dto.js';
+import { PG_FOREIGN_KEY_VIOLATION, pgErrorCode } from '../db/pg-errors.js';
 
 @Injectable()
 export class TasksService {
@@ -36,12 +37,19 @@ export class TasksService {
     description,
     projectId,
   }: CreateTaskDto): Promise<Task> {
-    const [created] = await this.db
-      .insert(tasks)
-      .values({ title, description, projectId })
-      .returning();
+    try {
+      const [created] = await this.db
+        .insert(tasks)
+        .values({ title, description, projectId })
+        .returning();
 
-    return created;
+      return created;
+    } catch (error) {
+      if(pgErrorCode(error) === PG_FOREIGN_KEY_VIOLATION) {
+        throw new BadRequestException(`Project with projectId = ${projectId} does not exists`)
+      }
+      throw error;
+    }
   }
 
   async findTask(id: string): Promise<Task> {
