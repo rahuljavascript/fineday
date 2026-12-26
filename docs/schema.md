@@ -6,12 +6,12 @@ erDiagram
     projects ||..o{ tasks : contains
     projects ||..o{ project_labels : defines
     tasks ||..o{ task_labels : tagged_with
-    users ||..o{ tasks : assigned_to
+    users o|..o{ tasks : assigned_to
 
     users {
         uuid id PK
         text name "NOT NULL, length 1-100"
-        text email "unique"
+        text email "NOT NULL unique"
         timestamptz created_at "NOT NULL, default now()"
     }
 
@@ -42,7 +42,7 @@ erDiagram
 
     project_labels {
         uuid id PK "default gen_random_uuid()"
-        text name
+        text name "NOT NULL unique"
         text colour
         uuid project_id FK
     }
