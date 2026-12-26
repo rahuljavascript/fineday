@@ -16,8 +16,14 @@ export const tasks = pgTable(
   },
   (t) => [
     check('tasks_title_length', sql`length(${t.title}) BETWEEN 1 AND 100`),
-    check('tasks_description_length', sql`length(${t.description}) BETWEEN 0 AND 500`),
-    check('tasks_status_check', sql`${t.status} IN ('OPEN', 'IN_PROGRESS', 'DONE')`)
+    check(
+      'tasks_description_length',
+      sql`length(${t.description}) BETWEEN 0 AND 500`,
+    ),
+    check(
+      'tasks_status_check',
+      sql`${t.status} IN ('OPEN', 'IN_PROGRESS', 'DONE')`,
+    ),
   ],
 );
 
