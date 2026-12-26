@@ -6,6 +6,7 @@ import {
   HttpCode,
   HttpStatus,
   Param,
+  ParseUUIDPipe,
   Patch,
   Post,
   Query,
@@ -31,13 +32,13 @@ export class TasksController {
   }
 
   @Get(':id')
-  findById(@Param('id') id: string): Promise<Task> {
+  findById(@Param('id', ParseUUIDPipe) id: string): Promise<Task> {
     return this.taskService.findTask(id);
   }
 
   @Patch(':id')
   updateTask(
-    @Param('id') id: string,
+    @Param('id', ParseUUIDPipe) id: string,
     @Body() body: UpdateTaskDto,
   ): Promise<Task> {
     return this.taskService.updateTask(id, body);
@@ -45,7 +46,7 @@ export class TasksController {
 
   @HttpCode(HttpStatus.NO_CONTENT)
   @Delete(':id')
-  removeTask(@Param('id') id: string): Promise<Task> {
+  removeTask(@Param('id', ParseUUIDPipe) id: string): Promise<Task> {
     return this.taskService.removeTask(id);
   }
 }

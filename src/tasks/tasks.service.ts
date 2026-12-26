@@ -53,6 +53,24 @@ export class TasksService {
     id: string,
     { title, description, status }: UpdateTaskDto,
   ): Promise<Task> {
+    const changes: Partial<Pick<Task, 'title' | 'description' | 'status'>> = {};
+
+    if (title !== undefined) {
+      changes.title = title;
+    }
+
+    if (description !== undefined) {
+      changes.description = description;
+    }
+
+    if (status !== undefined) {
+      changes.description = status;
+    }
+
+    if(Object.keys(changes).length === 0) {
+      return this.findTask(id);
+    }
+
     const [updated] = await this.db
       .update(tasks)
       .set({ title, description, status })
