@@ -31,10 +31,14 @@ export class TasksService {
     return allTask;
   }
 
-  async createTask({ title, description }: CreateTaskDto): Promise<Task> {
+  async createTask({
+    title,
+    description,
+    projectId,
+  }: CreateTaskDto): Promise<Task> {
     const [created] = await this.db
       .insert(tasks)
-      .values({ title, description })
+      .values({ title, description, projectId })
       .returning();
 
     return created;

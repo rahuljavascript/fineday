@@ -1,4 +1,10 @@
-import { IsNotEmpty, IsOptional, IsString, MaxLength } from 'class-validator';
+import {
+  IsNotEmpty,
+  IsOptional,
+  IsString,
+  IsUUID,
+  MaxLength,
+} from 'class-validator';
 
 export class CreateTaskDto {
   @IsString()
@@ -10,4 +16,8 @@ export class CreateTaskDto {
   @IsOptional()
   @MaxLength(500)
   description?: string;
+
+  @IsUUID()
+  @IsNotEmpty()
+  projectId: string;
 }
