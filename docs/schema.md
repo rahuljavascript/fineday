@@ -7,7 +7,7 @@ erDiagram
     projects ||..o{ project_labels : defines
     users o|..o{ tasks : assigned_to
     tasks ||..o{ task_labels : has
-    project_labels ||..o{task_label : "used in"
+    project_labels ||..o{task_labels : "used in"
     
 
     users {
