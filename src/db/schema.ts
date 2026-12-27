@@ -69,6 +69,8 @@ export const users = pgTable(
   (t) => [check('users_name_length', sql`length(${t.name}) BETWEEN 1 AND 100`)],
 );
 
+export type User = typeof users.$inferSelect;
+
 export const projects = pgTable(
   'projects',
   {
@@ -89,6 +91,8 @@ export const projects = pgTable(
   ],
 );
 
+export type Project = typeof projects.$inferSelect;
+
 export const projectMembers = pgTable(
   'project_members',
   {
@@ -105,6 +109,8 @@ export const projectMembers = pgTable(
   },
   (t) => [primaryKey({ columns: [t.projectId, t.userId] })],
 );
+
+export type ProjectMembers = typeof projectMembers.$inferSelect;
 
 export const projectLabels = pgTable(
   'project_labels',
