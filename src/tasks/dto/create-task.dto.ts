@@ -18,6 +18,5 @@ export class CreateTaskDto {
   description?: string;
 
   @IsUUID()
-  @IsNotEmpty()
   projectId: string;
 }

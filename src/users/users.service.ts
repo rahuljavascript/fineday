@@ -1,21 +1,37 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import type { Database } from '../db/database.js';
 import { InjectDrizzle } from '@nestjs/drizzle';
-import { CreateUserDto } from './dto/create-user.dto.js';
+import type { CreateUserDto } from './dto/create-user.dto.js';
 import { type User, users } from '../db/schema.js';
 import { eq } from 'drizzle-orm';
 import type { UpdateUserDto } from './dto/update-user.dto.js';
+import {
+  PG_FOREIGN_KEY_VIOLATION,
+  PG_UNIQUE_VIOLATION,
+  pgErrorCode,
+} from '../db/pg-errors.js';
 
 @Injectable()
 export class UsersService {
   constructor(@InjectDrizzle() private readonly db: Database) {}
 
   async createUser({ name, email }: CreateUserDto): Promise<User> {
-    const [user] = await this.db
-      .insert(users)
-      .values({ name, email })
-      .returning();
-    return user;
+    try {
+      const [user] = await this.db
+        .insert(users)
+        .values({ name, email })
+        .returning();
+      return user;
+    } catch (error) {
+      if (pgErrorCode(error) === PG_UNIQUE_VIOLATION) {
+        throw new ConflictException(`User with email ${email} already exists`);
+      }
+      throw error;
+    }
   }
 
   async findAll(): Promise<User[]> {
@@ -46,27 +62,42 @@ export class UsersService {
       return this.findUser(id);
     }
 
-    const [user] = await this.db
-      .update(users)
-      .set(changes)
-      .where(eq(users.id, id))
-      .returning();
+    try {
+      const [user] = await this.db
+        .update(users)
+        .set(changes)
+        .where(eq(users.id, id))
+        .returning();
 
-    if (!user) {
-      throw new NotFoundException(`User with userId ${id} does not exists`);
+      if (!user) {
+        throw new NotFoundException(`User with userId ${id} does not exists`);
+      }
+      return user;
+    } catch (error) {
+      if (pgErrorCode(error) === PG_UNIQUE_VIOLATION) {
+        throw new ConflictException(`User with email ${email} already exists`);
+      }
+      throw error;
     }
-    return user;
   }
 
   async removeUser(id: string): Promise<void> {
-    const [deleted] = await this.db
-      .delete(users)
-      .where(eq(users.id, id))
-      .returning();
-    if (!deleted) {
-      throw new NotFoundException(
-        `User with userId ${id} does not exist hence can not be deleted`,
-      );
+    try {
+      const [deleted] = await this.db
+        .delete(users)
+        .where(eq(users.id, id))
+        .returning();
+      if (!deleted) {
+        throw new NotFoundException(
+          `User with userId ${id} does not exist hence can not be deleted`,
+        );
+      }
+    } catch (error) {
+      if (pgErrorCode(error) === PG_FOREIGN_KEY_VIOLATION) {
+        throw new ConflictException(
+          `User with userId ${id} still owns projects. Tarnsfer or delete them first`,
+        );
+      }
     }
   }
 }

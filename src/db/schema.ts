@@ -8,6 +8,7 @@ import {
   uuid,
   unique,
   primaryKey,
+  uniqueIndex,
 } from 'drizzle-orm/pg-core';
 
 export const tasks = pgTable(
@@ -61,12 +62,15 @@ export const users = pgTable(
   {
     id: uuid().primaryKey().defaultRandom(),
     name: text().notNull(),
-    email: text().notNull().unique(),
+    email: text().notNull(),
     createdAt: timestamp('created_at', { withTimezone: true })
       .notNull()
       .defaultNow(),
   },
-  (t) => [check('users_name_length', sql`length(${t.name}) BETWEEN 1 AND 100`)],
+  (t) => [
+    check('users_name_length', sql`length(${t.name}) BETWEEN 1 AND 100`),
+    uniqueIndex('user_email_lower_unique').on(sql`lower(${t.email})`),
+  ],
 );
 
 export type User = typeof users.$inferSelect;

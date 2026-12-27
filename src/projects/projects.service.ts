@@ -24,7 +24,7 @@ export class ProjectsService {
     creatorId,
   }: CreateProjectDto): Promise<Project> {
     try {
-      return this.db.transaction(async (tx) => {
+      return await this.db.transaction(async (tx) => {
         const [project] = await tx
           .insert(projects)
           .values({ name, description, creatorId })

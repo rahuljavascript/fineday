@@ -16,8 +16,6 @@ export class CreateProjectDto {
   @IsOptional()
   description?: string;
 
-  @IsString()
-  @IsNotEmpty()
   @IsUUID()
   creatorId: string;
 }
