@@ -1,14 +1,28 @@
 import {
   BadRequestException,
+  ConflictException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
 import type { Database } from '../db/database.js';
-import { type Project, projectMembers, projects } from '../db/schema.js';
+import {
+  type Project,
+  type ProjectMember,
+  projectMembers,
+  projects,
+  type User,
+  users,
+} from '../db/schema.js';
 import type { CreateProjectDto } from './dto/create-project.dto.js';
-import { eq } from 'drizzle-orm';
-import { PG_FOREIGN_KEY_VIOLATION, pgErrorCode } from '../db/pg-errors.js';
+import { and, asc, eq } from 'drizzle-orm';
+import {
+  PG_FOREIGN_KEY_VIOLATION,
+  PG_UNIQUE_VIOLATION,
+  pgErrorCode,
+  pgErrorConstraint,
+} from '../db/pg-errors.js';
+import type { AddMemberDto } from './dto/add-member.dto.js';
 
 @Injectable()
 export class ProjectsService {
@@ -40,7 +54,7 @@ export class ProjectsService {
     } catch (error) {
       if (pgErrorCode(error) === PG_FOREIGN_KEY_VIOLATION) {
         throw new BadRequestException(
-          `User with userId ${creatorId} does not exists`,
+          `User with userId ${creatorId} does not exist`,
         );
       }
       throw error;
@@ -55,9 +69,81 @@ export class ProjectsService {
 
     if (!project) {
       throw new NotFoundException(
-        `Project with projectId ${id} does not exists`,
+        `Project with projectId ${id} does not exist`,
       );
     }
     return project;
+  }
+
+  async getProjectMembers(
+    projectId: string,
+  ): Promise<Pick<User, 'id' | 'name' | 'email'>[]> {
+    const res = await this.db
+      .select({ id: users.id, name: users.name, email: users.email })
+      .from(projectMembers)
+      .innerJoin(users, eq(users.id, projectMembers.userId))
+      .where(eq(projectMembers.projectId, projectId))
+      .orderBy(asc(users.name));
+
+    if (!res.length) {
+      await this.findProject(projectId);
+    }
+    return res;
+  }
+
+  async addProjectMember(
+    projectId: string,
+    { userId }: AddMemberDto,
+  ): Promise<ProjectMember> {
+    try {
+      const [member] = await this.db
+        .insert(projectMembers)
+        .values({ projectId, userId })
+        .returning();
+
+      return member;
+    } catch (error) {
+      if (pgErrorCode(error) === PG_UNIQUE_VIOLATION) {
+        throw new ConflictException(
+          `User with userId ${userId} already a member of project projectId ${projectId}.`,
+        );
+      }
+
+      if (pgErrorCode(error) === PG_FOREIGN_KEY_VIOLATION) {
+        const errorConstraint = pgErrorConstraint(error);
+
+        if (errorConstraint === 'project_members_project_id_projects_id_fkey') {
+          throw new NotFoundException(
+            `Project with projectId ${projectId} does not exist`,
+          );
+        }
+
+        if (errorConstraint === 'project_members_user_id_users_id_fkey') {
+          throw new BadRequestException(
+            `User with userId ${userId} does not exist`,
+          );
+        }
+      }
+
+      throw error;
+    }
+  }
+
+  async removeProjectMember(projectId: string, userId: string): Promise<void> {
+    const [member] = await this.db
+      .delete(projectMembers)
+      .where(
+        and(
+          eq(projectMembers.projectId, projectId),
+          eq(projectMembers.userId, userId),
+        ),
+      )
+      .returning();
+
+    if (!member) {
+      throw new NotFoundException(
+        `User with userId ${userId} is not a member of project ${projectId}`,
+      );
+    }
   }
 }

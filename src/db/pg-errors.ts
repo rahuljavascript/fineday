@@ -13,3 +13,13 @@ export function pgErrorCode(error: unknown) {
   }
   return undefined;
 }
+
+export function pgErrorConstraint(error: unknown): string | undefined {
+  if (
+    error instanceof DrizzleQueryError &&
+    error.cause instanceof DatabaseError
+  ) {
+    return error.cause.constraint;
+  }
+  return undefined;
+}

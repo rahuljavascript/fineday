@@ -114,7 +114,7 @@ export const projectMembers = pgTable(
   (t) => [primaryKey({ columns: [t.projectId, t.userId] })],
 );
 
-export type ProjectMembers = typeof projectMembers.$inferSelect;
+export type ProjectMember = typeof projectMembers.$inferSelect;
 
 export const projectLabels = pgTable(
   'project_labels',
