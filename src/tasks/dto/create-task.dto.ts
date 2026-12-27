@@ -1,10 +1,14 @@
 import {
+  IsEnum,
+  IsISO8601,
   IsNotEmpty,
   IsOptional,
   IsString,
   IsUUID,
+  Matches,
   MaxLength,
 } from 'class-validator';
+import { TaskPriority } from '../task.model.js';
 
 export class CreateTaskDto {
   @IsString()
@@ -19,4 +23,17 @@ export class CreateTaskDto {
 
   @IsUUID()
   projectId: string;
+
+  @IsOptional()
+  @IsUUID()
+  assignedToId?: string | null;
+
+  @IsOptional()
+  @Matches(/^\d{4}-\d{2}-\d{2}$/)
+  @IsISO8601({ strict: true })
+  dueDate?: Date | null;
+
+  @IsOptional()
+  @IsEnum(TaskPriority)
+  priority?: TaskPriority;
 }
