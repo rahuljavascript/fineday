@@ -98,6 +98,7 @@ export class UsersService {
           `User with userId ${id} still owns projects. Tarnsfer or delete them first`,
         );
       }
+      throw error;
     }
   }
 }
