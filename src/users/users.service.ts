@@ -95,7 +95,7 @@ export class UsersService {
     } catch (error) {
       if (pgErrorCode(error) === PG_FOREIGN_KEY_VIOLATION) {
         throw new ConflictException(
-          `User with userId ${id} still owns projects. Tarnsfer or delete them first`,
+          `User with userId ${id} still owns projects. Transfer or delete them first`,
         );
       }
       throw error;
