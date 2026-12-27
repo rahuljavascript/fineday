@@ -31,7 +31,7 @@ export class CreateTaskDto {
   @IsOptional()
   @Matches(/^\d{4}-\d{2}-\d{2}$/)
   @IsISO8601({ strict: true })
-  dueDate?: Date | null;
+  dueDate?: string | null;
 
   @IsOptional()
   @IsEnum(TaskPriority)

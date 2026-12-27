@@ -18,7 +18,13 @@ import { PG_FOREIGN_KEY_VIOLATION, pgErrorCode } from '../db/pg-errors.js';
 export class TasksService {
   constructor(@InjectDrizzle() private readonly db: Database) {}
 
-  async findAll({ status, search }: GetTaskFilterDto): Promise<Task[]> {
+  async findAll({
+    status,
+    search,
+    projectId,
+    assignedToId,
+    priority,
+  }: GetTaskFilterDto): Promise<Task[]> {
     const allTask: Task[] = await this.db
       .select()
       .from(tasks)
@@ -31,6 +37,9 @@ export class TasksService {
                 ilike(tasks.description, `%${search}%`),
               )
             : undefined,
+          projectId ? eq(tasks.projectId, projectId) : undefined,
+          assignedToId ? eq(tasks.assignedToId, assignedToId) : undefined,
+          priority ? eq(tasks.priority, priority) : undefined,
         ),
       );
     return allTask;
@@ -40,11 +49,21 @@ export class TasksService {
     title,
     description,
     projectId,
+    assignedToId,
+    dueDate,
+    priority,
   }: CreateTaskDto): Promise<Task> {
     try {
       const [created] = await this.db
         .insert(tasks)
-        .values({ title, description, projectId })
+        .values({
+          title,
+          description,
+          projectId,
+          assignedToId,
+          dueDate,
+          priority,
+        })
         .returning();
 
       return created;
@@ -69,9 +88,26 @@ export class TasksService {
 
   async updateTask(
     id: string,
-    { title, description, status }: UpdateTaskDto,
+    {
+      title,
+      description,
+      status,
+      assignedToId,
+      dueDate,
+      priority,
+    }: UpdateTaskDto,
   ): Promise<Task> {
-    const changes: Partial<Pick<Task, 'title' | 'description' | 'status'>> = {};
+    const changes: Partial<
+      Pick<
+        Task,
+        | 'title'
+        | 'description'
+        | 'status'
+        | 'dueDate'
+        | 'priority'
+        | 'assignedToId'
+      >
+    > = {};
 
     if (title !== undefined) {
       changes.title = title;
@@ -83,6 +119,18 @@ export class TasksService {
 
     if (status !== undefined) {
       changes.status = status;
+    }
+
+    if (dueDate !== undefined) {
+      changes.dueDate = dueDate;
+    }
+
+    if (priority !== undefined) {
+      changes.priority = priority;
+    }
+
+    if (assignedToId !== undefined) {
+      changes.assignedToId = assignedToId;
     }
 
     if (Object.keys(changes).length === 0) {

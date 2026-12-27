@@ -1,5 +1,5 @@
-import { IsEnum, IsOptional, IsString, MaxLength } from 'class-validator';
-import { TaskStatus } from '../task.model.js';
+import { IsEnum, IsOptional, IsString, IsUUID, MaxLength } from 'class-validator';
+import { TaskPriority, TaskStatus } from '../task.model.js';
 
 export class GetTaskFilterDto {
   @IsEnum(TaskStatus)
@@ -10,4 +10,18 @@ export class GetTaskFilterDto {
   @IsString()
   @MaxLength(100)
   search?: string;
+
+  @IsOptional()
+  @IsString()
+  @IsUUID()
+  projectId?: string;
+
+  @IsOptional()
+  @IsString()
+  @IsUUID()
+  assignedToId?: string;
+
+  @IsEnum(TaskPriority)
+  @IsOptional()
+  priority?: TaskPriority
 }
