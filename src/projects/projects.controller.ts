@@ -10,9 +10,15 @@ import {
   Post,
 } from '@nestjs/common';
 import { ProjectsService } from './projects.service.js';
-import type { Project, ProjectMember, User } from '../db/schema.js';
+import type {
+  Project,
+  ProjectLabel,
+  ProjectMember,
+  User,
+} from '../db/schema.js';
 import { CreateProjectDto } from './dto/create-project.dto.js';
 import { AddMemberDto } from './dto/add-member.dto.js';
+import { CreateLabelDto } from './dto/create-label.dto.js';
 
 @Controller('projects')
 export class ProjectsController {
@@ -55,5 +61,28 @@ export class ProjectsController {
     @Param('userId', ParseUUIDPipe) userId: string,
   ): Promise<void> {
     return this.projectService.removeProjectMember(id, userId);
+  }
+
+  @Post(':id/labels')
+  addProjectLabel(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() body: CreateLabelDto,
+  ): Promise<ProjectLabel> {
+    return this.projectService.addProjectLabel(id, body);
+  }
+
+  @Get(':id/labels')
+  getProjectLabel(
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<ProjectLabel[]> {
+    return this.projectService.getProjectLabel(id);
+  }
+
+  @Delete(':id/labels/:labelId')
+  removeProjectLabel(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('labelId', ParseUUIDPipe) labelId: string,
+  ): Promise<void> {
+    return this.projectService.removeProjectLabel(id, labelId);
   }
 }

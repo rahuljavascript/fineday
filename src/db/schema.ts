@@ -133,6 +133,8 @@ export const projectLabels = pgTable(
   ],
 );
 
+export type ProjectLabel = typeof projectLabels.$inferSelect;
+
 export const taskLabels = pgTable(
   'task_labels',
   {

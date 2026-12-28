@@ -8,6 +8,8 @@ import { InjectDrizzle } from '@nestjs/drizzle';
 import type { Database } from '../db/database.js';
 import {
   type Project,
+  type ProjectLabel,
+  projectLabels,
   type ProjectMember,
   projectMembers,
   projects,
@@ -23,6 +25,7 @@ import {
   pgErrorConstraint,
 } from '../db/pg-errors.js';
 import type { AddMemberDto } from './dto/add-member.dto.js';
+import type { CreateLabelDto } from './dto/create-label.dto.js';
 
 @Injectable()
 export class ProjectsService {
@@ -150,6 +153,59 @@ export class ProjectsService {
       throw new NotFoundException(
         `User with userId ${userId} is not a member of project ${projectId}`,
       );
+    }
+  }
+
+  async addProjectLabel(
+    projectId: string,
+    { name, colour }: CreateLabelDto,
+  ): Promise<ProjectLabel> {
+    try {
+      const [label] = await this.db
+        .insert(projectLabels)
+        .values({ name, colour, projectId })
+        .returning();
+      return label;
+    } catch (error) {
+      if (pgErrorCode(error) === PG_UNIQUE_VIOLATION) {
+        throw new ConflictException(`name ${name} already exist`);
+      }
+      if (pgErrorCode(error) === PG_FOREIGN_KEY_VIOLATION) {
+        throw new NotFoundException(
+          `Project projectId ${projectId} does not exist`,
+        );
+      }
+      throw error;
+    }
+  }
+
+  async getProjectLabel(projectId: string): Promise<ProjectLabel[]> {
+    const label = await this.db
+      .select()
+      .from(projectLabels)
+      .where(eq(projectLabels.projectId, projectId));
+
+    if (!label.length) {
+      throw new NotFoundException(
+        `Project projectId ${projectId} does not exist`,
+      );
+    }
+    return label;
+  }
+
+  async removeProjectLabel(projectId: string, labelId: string): Promise<void> {
+    const res = await this.db
+      .delete(projectLabels)
+      .where(
+        and(
+          eq(projectLabels.id, labelId),
+          eq(projectLabels.projectId, projectId),
+        ),
+      )
+      .returning();
+
+    if (!res.length) {
+      throw new NotFoundException(`label ${labelId} does not exist`);
     }
   }
 }
