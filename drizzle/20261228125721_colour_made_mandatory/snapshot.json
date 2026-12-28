@@ -1,0 +1,67 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "c33f71ac-5913-4bc2-8460-7241cc2e1393",
+  "prevIds": [
+    "782a153f-5312-41ae-9178-0a9bd0fdd4ab"
+  ],
+  "footprints": [
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "project_labels",
+        "colour"
+      ],
+      "writes": [
+        "s|colprop|public.project_labels.colour.notNull"
+      ],
+      "reads": [
+        "n|tbl|public.project_labels",
+        "n|sch|public",
+        "n|col|public.project_labels.colour"
+      ],
+      "sqlHash": "133b712ad4182e82"
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "project_labels"
+      ],
+      "writes": [
+        "s|ck|public.project_labels.project_labels_colour_hex_check",
+        "n|ck|public.project_labels.project_labels_colour_hex_check",
+        "e|ck|public.project_labels.project_labels_colour_hex_check",
+        "n|con|public.project_labels.project_labels_colour_hex_check"
+      ],
+      "reads": [
+        "n|tbl|public.project_labels",
+        "n|sch|public",
+        "n|col|public.project_labels.colour"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "project_labels",
+        "name": "project_labels_colour_hex_check",
+        "value": "\"colour\" ~ '^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"project_labels\",\"colour\"]",
+      "set": {
+        "notNull": true
+      }
+    }
+  ]
+}

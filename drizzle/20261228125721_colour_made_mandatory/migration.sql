@@ -1,0 +1,2 @@
+ALTER TABLE "project_labels" ALTER COLUMN "colour" SET NOT NULL;--> statement-breakpoint
+ALTER TABLE "project_labels" ADD CONSTRAINT "project_labels_colour_hex_check" CHECK ("colour" ~ '^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$');
