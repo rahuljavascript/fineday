@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ConflictException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -9,14 +10,46 @@ import type { GetTaskFilterDto } from './dto/get-task-filter.dto.js';
 
 import { InjectDrizzle } from '@nestjs/drizzle';
 import type { Database } from '../db/database.js';
-import { projectMembers, type Task, tasks } from '../db/schema.js';
-import { and, eq, ilike, or } from 'drizzle-orm';
+import {
+  projectLabels,
+  projectMembers,
+  type Task,
+  type TaskLabels,
+  taskLabels,
+  tasks,
+} from '../db/schema.js';
+import { and, eq, exists, ilike, or } from 'drizzle-orm';
 import type { UpdateTaskDto } from './dto/update-task.dto.js';
-import { PG_FOREIGN_KEY_VIOLATION, pgErrorCode } from '../db/pg-errors.js';
+import {
+  PG_CONSTRAINTS,
+  PG_FOREIGN_KEY_VIOLATION,
+  PG_UNIQUE_VIOLATION,
+  pgErrorCode,
+  pgErrorConstraint,
+} from '../db/pg-errors.js';
+import type { CreateTaskLabelDto } from './dto/create-task-label.dto.js';
 
 @Injectable()
 export class TasksService {
   constructor(@InjectDrizzle() private readonly db: Database) {}
+
+  private async isProjectMember(
+    projectId: string,
+    userId: string,
+  ): Promise<boolean> {
+    const [member] = await this.db
+      .select({ userId: projectMembers.userId })
+      .from(projectMembers)
+      .where(
+        and(
+          eq(projectMembers.projectId, projectId),
+          eq(projectMembers.userId, userId),
+        ),
+      )
+      .limit(1);
+
+    return Boolean(member);
+  }
 
   async findAll({
     status,
@@ -24,6 +57,7 @@ export class TasksService {
     projectId,
     assignedToId,
     priority,
+    labelId,
   }: GetTaskFilterDto): Promise<Task[]> {
     const allTask: Task[] = await this.db
       .select()
@@ -40,6 +74,19 @@ export class TasksService {
           projectId ? eq(tasks.projectId, projectId) : undefined,
           assignedToId ? eq(tasks.assignedToId, assignedToId) : undefined,
           priority ? eq(tasks.priority, priority) : undefined,
+          labelId
+            ? exists(
+                this.db
+                  .select()
+                  .from(taskLabels)
+                  .where(
+                    and(
+                      eq(taskLabels.taskId, tasks.id),
+                      eq(taskLabels.labelId, labelId),
+                    ),
+                  ),
+              )
+            : undefined,
         ),
       );
     return allTask;
@@ -187,21 +234,69 @@ export class TasksService {
     }
   }
 
-  private async isProjectMember(
-    projectId: string,
-    userId: string,
-  ): Promise<boolean> {
-    const [member] = await this.db
-      .select({ userId: projectMembers.userId })
-      .from(projectMembers)
-      .where(
-        and(
-          eq(projectMembers.projectId, projectId),
-          eq(projectMembers.userId, userId),
-        ),
-      )
-      .limit(1);
+  async createTaskLabel(
+    taskId: string,
+    { labelId }: CreateTaskLabelDto,
+  ): Promise<TaskLabels> {
+    try {
+      const { projectId } = await this.findTask(taskId);
 
-    return Boolean(member);
+      const labelExistsInProject = await this.db
+        .select({ id: projectLabels.id })
+        .from(projectLabels)
+        .where(
+          and(
+            eq(projectLabels.projectId, projectId),
+            eq(projectLabels.id, labelId),
+          ),
+        )
+        .limit(1);
+      if (!labelExistsInProject.length) {
+        throw new BadRequestException(
+          `labelId ${labelId} does not exist in project ${projectId}`,
+        );
+      }
+      const [created] = await this.db
+        .insert(taskLabels)
+        .values({ taskId, labelId })
+        .returning();
+      return created;
+    } catch (error) {
+      const errorCode = pgErrorCode(error);
+
+      if (errorCode === PG_UNIQUE_VIOLATION) {
+        throw new ConflictException(
+          `Label ${labelId} is already attached to task ${taskId}`,
+        );
+      }
+
+      if (errorCode === PG_FOREIGN_KEY_VIOLATION) {
+        const errorConstraint = pgErrorConstraint(error);
+
+        if (errorConstraint === PG_CONSTRAINTS.TASK_LABELS_TASK_FK) {
+          throw new NotFoundException(`TaskId ${taskId} does not exist`);
+        }
+
+        if (errorConstraint === PG_CONSTRAINTS.TASK_LABELS_LABEL_FK) {
+          throw new BadRequestException(`labelId ${labelId} does not exist`);
+        }
+      }
+
+      throw error;
+    }
+  }
+
+  async removeTaskLabel(taskId: string, labelId: string): Promise<void> {
+    const res = await this.db
+      .delete(taskLabels)
+      .where(
+        and(eq(taskLabels.taskId, taskId), eq(taskLabels.labelId, labelId)),
+      )
+      .returning();
+    if (!res.length) {
+      throw new NotFoundException(
+        `Label ${labelId} is not attached to task ${taskId}`,
+      );
+    }
   }
 }

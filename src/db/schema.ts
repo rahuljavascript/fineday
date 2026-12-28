@@ -155,3 +155,5 @@ export const taskLabels = pgTable(
   },
   (t) => [primaryKey({ columns: [t.labelId, t.taskId] })],
 );
+
+export type TaskLabels = typeof taskLabels.$inferSelect;

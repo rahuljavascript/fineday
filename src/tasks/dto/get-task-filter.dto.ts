@@ -30,4 +30,9 @@ export class GetTaskFilterDto {
   @IsEnum(TaskPriority)
   @IsOptional()
   priority?: TaskPriority;
+
+  @IsOptional()
+  @IsString()
+  @IsUUID()
+  labelId?: string;
 }

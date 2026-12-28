@@ -15,7 +15,8 @@ import { CreateTaskDto } from './dto/create-task.dto.js';
 import { GetTaskFilterDto } from './dto/get-task-filter.dto.js';
 import { UpdateTaskDto } from './dto/update-task.dto.js';
 import { TasksService } from './tasks.service.js';
-import type { Task } from '../db/schema.js';
+import type { Task, TaskLabels } from '../db/schema.js';
+import { CreateTaskLabelDto } from './dto/create-task-label.dto.js';
 
 @Controller('tasks')
 export class TasksController {
@@ -48,5 +49,22 @@ export class TasksController {
   @Delete(':id')
   removeTask(@Param('id', ParseUUIDPipe) id: string): Promise<void> {
     return this.taskService.removeTask(id);
+  }
+
+  @Post(':taskId/labels')
+  createTaskLabel(
+    @Param('taskId', ParseUUIDPipe) taskId: string,
+    @Body() body: CreateTaskLabelDto,
+  ): Promise<TaskLabels> {
+    return this.taskService.createTaskLabel(taskId, body);
+  }
+
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @Delete(':taskId/labels/:labelId')
+  removeTaskLabel(
+    @Param('taskId', ParseUUIDPipe) taskId: string,
+    @Param('labelId', ParseUUIDPipe) labelId: string,
+  ): Promise<void> {
+    return this.taskService.removeTaskLabel(taskId, labelId);
   }
 }
