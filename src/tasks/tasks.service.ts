@@ -122,6 +122,14 @@ export class TasksService {
     // return result;
 
     // ── Batched approach (always 2 queries total, no N+1) ────────────────────
+    return this.attachLabels(allTask);
+  }
+
+  private async attachLabels(allTask: Task[]): Promise<TaskWithLabels[]> {
+    if (allTask.length === 0) {
+      return [];
+    }
+
     const taskIds = allTask.map((task) => task.id);
 
     const labelRows = await this.db
@@ -188,13 +196,15 @@ export class TasksService {
     }
   }
 
-  async findTask(id: string): Promise<Task> {
+  async findTask(id: string): Promise<TaskWithLabels> {
     const [task] = await this.db.select().from(tasks).where(eq(tasks.id, id));
 
     if (!task) {
       throw new NotFoundException(`Task with id ${id} not found`);
     }
-    return task;
+
+    const [taskWithLabels] = await this.attachLabels([task]);
+    return taskWithLabels;
   }
 
   async updateTask(

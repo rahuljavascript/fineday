@@ -33,7 +33,7 @@ export class TasksController {
   }
 
   @Get(':id')
-  findById(@Param('id', ParseUUIDPipe) id: string): Promise<Task> {
+  findById(@Param('id', ParseUUIDPipe) id: string): Promise<TaskWithLabels> {
     return this.taskService.findTask(id);
   }
 
