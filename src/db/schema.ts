@@ -157,3 +157,7 @@ export const taskLabels = pgTable(
 );
 
 export type TaskLabel = typeof taskLabels.$inferSelect;
+
+export type LabelSummary = Pick<ProjectLabel, 'id' | 'name' | 'colour'>;
+
+export type TaskWithLabels = Task & { labels: LabelSummary[] };

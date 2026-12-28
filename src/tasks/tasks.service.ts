@@ -2,6 +2,7 @@ import {
   BadRequestException,
   ConflictException,
   Injectable,
+  Logger,
   NotFoundException,
 } from '@nestjs/common';
 
@@ -11,14 +12,16 @@ import type { GetTaskFilterDto } from './dto/get-task-filter.dto.js';
 import { InjectDrizzle } from '@nestjs/drizzle';
 import type { Database } from '../db/database.js';
 import {
+  type LabelSummary,
   projectLabels,
   projectMembers,
   type Task,
   type TaskLabel,
   taskLabels,
   tasks,
+  type TaskWithLabels,
 } from '../db/schema.js';
-import { and, eq, exists, ilike, or } from 'drizzle-orm';
+import { and, eq, exists, ilike, inArray, or } from 'drizzle-orm';
 import type { UpdateTaskDto } from './dto/update-task.dto.js';
 import {
   PG_CONSTRAINTS,
@@ -58,7 +61,7 @@ export class TasksService {
     assignedToId,
     priority,
     labelId,
-  }: GetTaskFilterDto): Promise<Task[]> {
+  }: GetTaskFilterDto): Promise<TaskWithLabels[]> {
     const allTask: Task[] = await this.db
       .select()
       .from(tasks)
@@ -89,7 +92,60 @@ export class TasksService {
             : undefined,
         ),
       );
-    return allTask;
+    
+    if(allTask.length === 0) {
+      return [];
+    }
+
+    // ── Naive approach (N+1 query problem) — kept for reference ──────────────
+    // Without solving N+1, this loop fires 1 extra query per task to load labels:
+    //   10 tasks  → 1 + 10  = 11 DB round-trips
+    //   100 tasks → 1 + 100 = 101 DB round-trips
+    //   1000 tasks → 1 + 1000 = 1001 DB round-trips
+    // That latency adds up fast under real traffic and burns DB connections.
+    //
+    // const result: TaskWithLabels[] = [];
+    //
+    // for (let task of allTask) {
+    //   const res = await this.db
+    //     .select({
+    //       id: projectLabels.id,
+    //       name: projectLabels.name,
+    //       colour: projectLabels.colour,
+    //     })
+    //     .from(taskLabels)
+    //     .innerJoin(projectLabels, eq(taskLabels.labelId, projectLabels.id))
+    //     .where(eq(taskLabels.taskId, task.id));
+    //
+    //   result.push({ ...task, labels: res });
+    // }
+    // return result;
+
+    // ── Batched approach (always 2 queries total, no N+1) ────────────────────
+    const taskIds = allTask.map((task) => task.id);
+
+    const labelRows = await this.db
+      .select({
+        taskId: taskLabels.taskId,
+        id: projectLabels.id,
+        name: projectLabels.name,
+        colour: projectLabels.colour,
+      })
+      .from(taskLabels)
+      .innerJoin(projectLabels, eq(taskLabels.labelId, projectLabels.id))
+      .where(inArray(taskLabels.taskId, taskIds));
+
+    const labelsByTaskId = new Map<string, LabelSummary[]>();
+    for (const { taskId, id, name, colour } of labelRows) {
+      const list = labelsByTaskId.get(taskId) ?? [];
+      list.push({ id, name, colour });
+      labelsByTaskId.set(taskId, list);
+    }
+
+    return allTask.map((task) => ({
+      ...task,
+      labels: labelsByTaskId.get(task.id) ?? [],
+    }));
   }
 
   async createTask({

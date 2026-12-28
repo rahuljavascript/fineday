@@ -15,7 +15,7 @@ import { CreateTaskDto } from './dto/create-task.dto.js';
 import { GetTaskFilterDto } from './dto/get-task-filter.dto.js';
 import { UpdateTaskDto } from './dto/update-task.dto.js';
 import { TasksService } from './tasks.service.js';
-import type { Task, TaskLabel } from '../db/schema.js';
+import type { Task, TaskLabel, TaskWithLabels } from '../db/schema.js';
 import { CreateTaskLabelDto } from './dto/create-task-label.dto.js';
 
 @Controller('tasks')
@@ -23,7 +23,7 @@ export class TasksController {
   constructor(private readonly taskService: TasksService) {}
 
   @Get()
-  findAll(@Query() taskFilter: GetTaskFilterDto): Promise<Task[]> {
+  findAll(@Query() taskFilter: GetTaskFilterDto): Promise<TaskWithLabels[]> {
     return this.taskService.findAll(taskFilter);
   }
 
