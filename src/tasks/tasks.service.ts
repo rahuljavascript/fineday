@@ -14,7 +14,7 @@ import {
   projectLabels,
   projectMembers,
   type Task,
-  type TaskLabels,
+  type TaskLabel,
   taskLabels,
   tasks,
 } from '../db/schema.js';
@@ -237,7 +237,7 @@ export class TasksService {
   async createTaskLabel(
     taskId: string,
     { labelId }: CreateTaskLabelDto,
-  ): Promise<TaskLabels> {
+  ): Promise<TaskLabel> {
     try {
       const { projectId } = await this.findTask(taskId);
 

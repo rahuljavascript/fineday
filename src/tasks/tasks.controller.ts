@@ -15,7 +15,7 @@ import { CreateTaskDto } from './dto/create-task.dto.js';
 import { GetTaskFilterDto } from './dto/get-task-filter.dto.js';
 import { UpdateTaskDto } from './dto/update-task.dto.js';
 import { TasksService } from './tasks.service.js';
-import type { Task, TaskLabels } from '../db/schema.js';
+import type { Task, TaskLabel } from '../db/schema.js';
 import { CreateTaskLabelDto } from './dto/create-task-label.dto.js';
 
 @Controller('tasks')
@@ -55,7 +55,7 @@ export class TasksController {
   createTaskLabel(
     @Param('taskId', ParseUUIDPipe) taskId: string,
     @Body() body: CreateTaskLabelDto,
-  ): Promise<TaskLabels> {
+  ): Promise<TaskLabel> {
     return this.taskService.createTaskLabel(taskId, body);
   }
 
