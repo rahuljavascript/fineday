@@ -42,7 +42,7 @@ export class UsersService {
   async findUser(id: string): Promise<User> {
     const [user] = await this.db.select().from(users).where(eq(users.id, id));
     if (!user) {
-      throw new NotFoundException(`User with userId = ${id} does not exists`);
+      throw new NotFoundException(`User with userId = ${id} does not exist`);
     }
     return user;
   }
@@ -70,7 +70,7 @@ export class UsersService {
         .returning();
 
       if (!user) {
-        throw new NotFoundException(`User with userId ${id} does not exists`);
+        throw new NotFoundException(`User with userId ${id} does not exist`);
       }
       return user;
     } catch (error) {

@@ -1,4 +1,10 @@
-import { IsEnum, IsOptional, IsString, IsUUID, MaxLength } from 'class-validator';
+import {
+  IsEnum,
+  IsOptional,
+  IsString,
+  IsUUID,
+  MaxLength,
+} from 'class-validator';
 import { TaskPriority, TaskStatus } from '../task.model.js';
 
 export class GetTaskFilterDto {
@@ -23,5 +29,5 @@ export class GetTaskFilterDto {
 
   @IsEnum(TaskPriority)
   @IsOptional()
-  priority?: TaskPriority
+  priority?: TaskPriority;
 }

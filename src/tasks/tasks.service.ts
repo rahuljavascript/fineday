@@ -9,7 +9,7 @@ import type { GetTaskFilterDto } from './dto/get-task-filter.dto.js';
 
 import { InjectDrizzle } from '@nestjs/drizzle';
 import type { Database } from '../db/database.js';
-import { type Task, tasks } from '../db/schema.js';
+import { projectMembers, type Task, tasks } from '../db/schema.js';
 import { and, eq, ilike, or } from 'drizzle-orm';
 import type { UpdateTaskDto } from './dto/update-task.dto.js';
 import { PG_FOREIGN_KEY_VIOLATION, pgErrorCode } from '../db/pg-errors.js';
@@ -54,6 +54,14 @@ export class TasksService {
     priority,
   }: CreateTaskDto): Promise<Task> {
     try {
+      if (
+        assignedToId &&
+        !(await this.isProjectMember(projectId, assignedToId))
+      ) {
+        throw new BadRequestException(
+          `User with userId ${assignedToId} does not belong to project with projectId ${projectId}`,
+        );
+      }
       const [created] = await this.db
         .insert(tasks)
         .values({
@@ -70,7 +78,7 @@ export class TasksService {
     } catch (error) {
       if (pgErrorCode(error) === PG_FOREIGN_KEY_VIOLATION) {
         throw new BadRequestException(
-          `Project with projectId = ${projectId} does not exists`,
+          `Project with projectId = ${projectId} does not exist`,
         );
       }
       throw error;
@@ -133,21 +141,39 @@ export class TasksService {
       changes.assignedToId = assignedToId;
     }
 
-    if (Object.keys(changes).length === 0) {
-      return this.findTask(id);
+    try {
+      if (Object.keys(changes).length === 0) {
+        return this.findTask(id);
+      } else if (assignedToId) {
+        const { projectId } = await this.findTask(id);
+
+        if (!(await this.isProjectMember(projectId, assignedToId))) {
+          throw new BadRequestException(
+            `User with userId ${assignedToId} does not belong to project with projectId ${projectId}`,
+          );
+        }
+      }
+
+      const [updated] = await this.db
+        .update(tasks)
+        .set(changes)
+        .where(eq(tasks.id, id))
+        .returning();
+
+      if (!updated) {
+        throw new NotFoundException(`Task with id ${id} not found`);
+      }
+
+      return updated;
+    } catch (error) {
+      if (pgErrorCode(error) === PG_FOREIGN_KEY_VIOLATION) {
+        throw new BadRequestException(
+          `User with userId ${assignedToId} does not exist.`,
+        );
+      }
+
+      throw error;
     }
-
-    const [updated] = await this.db
-      .update(tasks)
-      .set(changes)
-      .where(eq(tasks.id, id))
-      .returning();
-
-    if (!updated) {
-      throw new NotFoundException(`Task with id ${id} not found`);
-    }
-
-    return updated;
   }
 
   async removeTask(id: string): Promise<void> {
@@ -159,5 +185,23 @@ export class TasksService {
     if (!deleted) {
       throw new NotFoundException(`Task with id ${id} not found`);
     }
+  }
+
+  private async isProjectMember(
+    projectId: string,
+    userId: string,
+  ): Promise<boolean> {
+    const [member] = await this.db
+      .select({ userId: projectMembers.userId })
+      .from(projectMembers)
+      .where(
+        and(
+          eq(projectMembers.projectId, projectId),
+          eq(projectMembers.userId, userId),
+        ),
+      )
+      .limit(1);
+
+    return Boolean(member);
   }
 }
