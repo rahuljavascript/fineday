@@ -130,6 +130,12 @@ export class ProjectsService {
   }
 
   async removeProjectMember(projectId: string, userId: string): Promise<void> {
+    const project = await this.findProject(projectId);
+
+    if (project.creatorId === userId) {
+      throw new ConflictException(`The project creator can not be removed`);
+    }
+
     const [member] = await this.db
       .delete(projectMembers)
       .where(

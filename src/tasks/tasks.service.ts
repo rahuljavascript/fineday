@@ -143,7 +143,7 @@ export class TasksService {
 
     try {
       if (Object.keys(changes).length === 0) {
-        return this.findTask(id);
+        return await this.findTask(id);
       } else if (assignedToId) {
         const { projectId } = await this.findTask(id);
 
