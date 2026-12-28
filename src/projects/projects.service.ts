@@ -183,13 +183,13 @@ export class ProjectsService {
     const label = await this.db
       .select()
       .from(projectLabels)
-      .where(eq(projectLabels.projectId, projectId));
+      .where(eq(projectLabels.projectId, projectId))
+      .orderBy(asc(projectLabels.name));
 
     if (!label.length) {
-      throw new NotFoundException(
-        `Project projectId ${projectId} does not exist`,
-      );
+      await this.findProject(projectId);
     }
+
     return label;
   }
 

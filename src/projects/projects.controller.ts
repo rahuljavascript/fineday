@@ -78,6 +78,7 @@ export class ProjectsController {
     return this.projectService.getProjectLabel(id);
   }
 
+  @HttpCode(HttpStatus.NO_CONTENT)
   @Delete(':id/labels/:labelId')
   removeProjectLabel(
     @Param('id', ParseUUIDPipe) id: string,

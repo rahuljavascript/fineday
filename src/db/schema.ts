@@ -121,7 +121,7 @@ export const projectLabels = pgTable(
   {
     id: uuid().primaryKey().defaultRandom(),
     name: text().notNull(),
-    colour: text(),
+    colour: text().notNull(),
     projectId: uuid('project_id')
       .notNull()
       .references(() => projects.id, {
@@ -130,6 +130,10 @@ export const projectLabels = pgTable(
   },
   (t) => [
     unique('project_labels_project_id_name_unique').on(t.projectId, t.name),
+    check(
+      'project_labels_colour_hex_check',
+      sql`${t.colour} ~ '^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$'`,
+    ),
   ],
 );
 
