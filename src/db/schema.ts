@@ -11,15 +11,22 @@ import {
   uniqueIndex,
 } from 'drizzle-orm/pg-core';
 
+export const TASK_STATUSES = ['OPEN', 'IN_PROGRESS', 'DONE'] as const;
+export type TaskStatus = (typeof TASK_STATUSES)[number];
+
+export const TASK_PRIORITIES = ['LOW', 'MEDIUM', 'HIGH', 'URGENT'] as const;
+export type TaskPriority = (typeof TASK_PRIORITIES)[number];
+
+const sqlList = (values: readonly string[]) =>
+  sql.raw(values.map((v) => `'${v}'`).join(', '));
+
 export const tasks = pgTable(
   'tasks',
   {
     id: uuid().primaryKey().defaultRandom(),
     title: text().notNull(),
     description: text(),
-    status: text({ enum: ['OPEN', 'IN_PROGRESS', 'DONE'] })
-      .notNull()
-      .default('OPEN'),
+    status: text({ enum: TASK_STATUSES }).notNull().default('OPEN'),
     createdAt: timestamp('created_at', { withTimezone: true })
       .notNull()
       .defaultNow(),
@@ -32,9 +39,7 @@ export const tasks = pgTable(
       onDelete: 'set null',
     }),
     dueDate: date('due_date'),
-    priority: text({ enum: ['LOW', 'MEDIUM', 'HIGH', 'URGENT'] })
-      .notNull()
-      .default('MEDIUM'),
+    priority: text({ enum: TASK_PRIORITIES }).notNull().default('MEDIUM'),
   },
   (t) => [
     check('tasks_title_length', sql`length(${t.title}) BETWEEN 1 AND 100`),
@@ -44,11 +49,11 @@ export const tasks = pgTable(
     ),
     check(
       'tasks_status_check',
-      sql`${t.status} IN ('OPEN', 'IN_PROGRESS', 'DONE')`,
+      sql`${t.status} IN (${sqlList(TASK_STATUSES)})`,
     ),
     check(
       'tasks_priority_check',
-      sql`${t.priority} IN ('LOW', 'MEDIUM', 'HIGH', 'URGENT')`,
+      sql`${t.priority} IN (${sqlList(TASK_PRIORITIES)})`,
     ),
   ],
 );

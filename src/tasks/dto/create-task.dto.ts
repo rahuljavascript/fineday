@@ -1,5 +1,5 @@
 import {
-  IsEnum,
+  IsIn,
   IsISO8601,
   IsNotEmpty,
   IsOptional,
@@ -8,7 +8,7 @@ import {
   Matches,
   MaxLength,
 } from 'class-validator';
-import { TaskPriority } from '../task.model.js';
+import { type TaskPriority, TASK_PRIORITIES } from '../../db/schema.js';
 
 export class CreateTaskDto {
   @IsString()
@@ -34,6 +34,6 @@ export class CreateTaskDto {
   dueDate?: string | null;
 
   @IsOptional()
-  @IsEnum(TaskPriority)
+  @IsIn(TASK_PRIORITIES)
   priority?: TaskPriority;
 }
