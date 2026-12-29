@@ -44,7 +44,7 @@ erDiagram
     project_labels {
         uuid id PK "default gen_random_uuid()"
         text name "NOT NULL, unique with project_id"
-        text colour "nullable"
+        text colour "NOT NULL, hex colour"
         uuid project_id FK "NOT NULL, on delete cascade"
     }
 
