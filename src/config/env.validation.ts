@@ -2,7 +2,6 @@ import { plainToInstance } from 'class-transformer';
 import {
   IsInt,
   IsNotEmpty,
-  IsOptional,
   IsString,
   Matches,
   Max,
@@ -19,7 +18,6 @@ export class EnvironmentVariables {
   })
   DATABASE_URL: string;
 
-  @IsOptional()
   @IsInt()
   @Min(1)
   @Max(65535)

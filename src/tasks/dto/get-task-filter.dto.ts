@@ -1,11 +1,10 @@
+import { IsIn, IsOptional, IsString, IsUUID, MaxLength } from 'class-validator';
 import {
-  IsIn,
-  IsOptional,
-  IsString,
-  IsUUID,
-  MaxLength,
-} from 'class-validator';
-import { TASK_PRIORITIES, TASK_STATUSES, type TaskStatus , type TaskPriority} from '../../db/schema.js';
+  TASK_PRIORITIES,
+  TASK_STATUSES,
+  type TaskStatus,
+  type TaskPriority,
+} from '../../db/schema.js';
 
 export class GetTaskFilterDto {
   @IsIn(TASK_STATUSES)

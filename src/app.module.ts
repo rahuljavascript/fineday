@@ -8,7 +8,10 @@ import { drizzle } from 'drizzle-orm/node-postgres';
 import { UsersModule } from './users/users.module.js';
 import { ProjectsModule } from './projects/projects.module.js';
 import { ConfigModule, ConfigService } from '@nestjs/config';
-import { type EnvironmentVariables, validate } from './config/env.validation.js';
+import {
+  type EnvironmentVariables,
+  validate,
+} from './config/env.validation.js';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
