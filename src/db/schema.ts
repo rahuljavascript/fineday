@@ -71,6 +71,7 @@ export const users = pgTable(
     createdAt: timestamp('created_at', { withTimezone: true })
       .notNull()
       .defaultNow(),
+    passwordHash: text('password_hash')
   },
   (t) => [
     check('users_name_length', sql`length(${t.name}) BETWEEN 1 AND 100`),
@@ -79,6 +80,8 @@ export const users = pgTable(
 );
 
 export type User = typeof users.$inferSelect;
+
+export type PublicUser = Omit<User, 'passwordHash'>;
 
 export const projects = pgTable(
   'projects',
