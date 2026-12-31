@@ -25,6 +25,45 @@ const publicUserColumns = {
 export class UsersService {
   constructor(@InjectDrizzle() private readonly db: Database) {}
 
+  async createWithPassword({
+    name,
+    email,
+    passwordHash,
+  }: {
+    name: string;
+    email: string;
+    passwordHash: string;
+  }): Promise<PublicUser> {
+    try {
+      const [created] = await this.db
+        .insert(users)
+        .values({ name, email, passwordHash })
+        .returning(publicUserColumns);
+
+      return created;
+    } catch (error) {
+      if (pgErrorCode(error) === PG_UNIQUE_VIOLATION) {
+        throw new ConflictException(`User exists`);
+      }
+      throw error;
+    }
+  }
+
+  async findCredentialsByEmail(
+    email: string,
+  ): Promise<{ user: PublicUser; passwordHash: string | null } | undefined> {
+    const [row] = await this.db
+      .select()
+      .from(users)
+      .where(eq(users.email, email));
+
+    if (!row) {
+      return undefined;
+    }
+    const { passwordHash, ...user } = row;
+    return { user, passwordHash };
+  }
+
   async findAll(): Promise<PublicUser[]> {
     const allUsers = this.db.select(publicUserColumns).from(users);
     return allUsers;
