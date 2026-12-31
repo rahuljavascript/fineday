@@ -5,8 +5,7 @@ import {
 } from '@nestjs/common';
 import type { Database } from '../db/database.js';
 import { InjectDrizzle } from '@nestjs/drizzle';
-import type { CreateUserDto } from './dto/create-user.dto.js';
-import { type User, users } from '../db/schema.js';
+import { type PublicUser, users } from '../db/schema.js';
 import { eq } from 'drizzle-orm';
 import type { UpdateUserDto } from './dto/update-user.dto.js';
 import {
@@ -15,40 +14,38 @@ import {
   pgErrorCode,
 } from '../db/pg-errors.js';
 
+const publicUserColumns = {
+  id: users.id,
+  name: users.name,
+  email: users.email,
+  createdAt: users.createdAt,
+};
+
 @Injectable()
 export class UsersService {
   constructor(@InjectDrizzle() private readonly db: Database) {}
 
-  async createUser({ name, email }: CreateUserDto): Promise<User> {
-    try {
-      const [user] = await this.db
-        .insert(users)
-        .values({ name, email })
-        .returning();
-      return user;
-    } catch (error) {
-      if (pgErrorCode(error) === PG_UNIQUE_VIOLATION) {
-        throw new ConflictException(`User with email ${email} already exists`);
-      }
-      throw error;
-    }
-  }
-
-  async findAll(): Promise<User[]> {
-    const allUsers = this.db.select().from(users);
+  async findAll(): Promise<PublicUser[]> {
+    const allUsers = this.db.select(publicUserColumns).from(users);
     return allUsers;
   }
 
-  async findUser(id: string): Promise<User> {
-    const [user] = await this.db.select().from(users).where(eq(users.id, id));
+  async findUser(id: string): Promise<PublicUser> {
+    const [user] = await this.db
+      .select(publicUserColumns)
+      .from(users)
+      .where(eq(users.id, id));
     if (!user) {
       throw new NotFoundException(`User with userId = ${id} does not exist`);
     }
     return user;
   }
 
-  async updateUser(id: string, { name, email }: UpdateUserDto): Promise<User> {
-    const changes: Partial<Pick<User, 'name' | 'email'>> = {};
+  async updateUser(
+    id: string,
+    { name, email }: UpdateUserDto,
+  ): Promise<PublicUser> {
+    const changes: Partial<Pick<PublicUser, 'name' | 'email'>> = {};
 
     if (name !== undefined) {
       changes.name = name;
@@ -67,7 +64,7 @@ export class UsersService {
         .update(users)
         .set(changes)
         .where(eq(users.id, id))
-        .returning();
+        .returning(publicUserColumns);
 
       if (!user) {
         throw new NotFoundException(`User with userId ${id} does not exist`);
@@ -86,7 +83,7 @@ export class UsersService {
       const [deleted] = await this.db
         .delete(users)
         .where(eq(users.id, id))
-        .returning();
+        .returning(publicUserColumns);
       if (!deleted) {
         throw new NotFoundException(
           `User with userId ${id} does not exist hence can not be deleted`,

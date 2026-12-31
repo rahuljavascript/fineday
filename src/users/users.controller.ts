@@ -8,29 +8,22 @@ import {
   Param,
   ParseUUIDPipe,
   Patch,
-  Post,
 } from '@nestjs/common';
 import { UsersService } from './users.service.js';
-import { CreateUserDto } from './dto/create-user.dto.js';
-import type { User } from '../db/schema.js';
+import type { PublicUser } from '../db/schema.js';
 import { UpdateUserDto } from './dto/update-user.dto.js';
 
 @Controller('users')
 export class UsersController {
   constructor(private readonly usersService: UsersService) {}
 
-  @Post()
-  createUser(@Body() body: CreateUserDto): Promise<User> {
-    return this.usersService.createUser(body);
-  }
-
   @Get()
-  findAll(): Promise<User[]> {
+  findAll(): Promise<PublicUser[]> {
     return this.usersService.findAll();
   }
 
   @Get(':id')
-  findUser(@Param('id', ParseUUIDPipe) id: string): Promise<User> {
+  findUser(@Param('id', ParseUUIDPipe) id: string): Promise<PublicUser> {
     return this.usersService.findUser(id);
   }
 
@@ -38,7 +31,7 @@ export class UsersController {
   updateUser(
     @Param('id', ParseUUIDPipe) id: string,
     @Body() body: UpdateUserDto,
-  ): Promise<User> {
+  ): Promise<PublicUser> {
     return this.usersService.updateUser(id, body);
   }
 
