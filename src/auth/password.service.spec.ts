@@ -59,6 +59,7 @@ describe('PasswordService', () => {
     ['zero p', 'scrypt$16384$8$0$AAAA$BBBB'],
     ['empty salt', 'scrypt$16384$8$1$$BBBB'],
     ['empty hash', 'scrypt$16384$8$1$AAAA$'],
+    ['N too large for maxmem', `scrypt$${2 ** 20}$8$1$AAAA$BBBB`],
   ])('returns false for malformed stored hash: %s', async (_label, badHash) => {
     await expect(service.verify(password, badHash)).resolves.toBe(false);
   });

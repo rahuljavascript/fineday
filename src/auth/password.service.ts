@@ -68,12 +68,17 @@ export class PasswordService {
       return false;
     }
 
-    const derivedKey = await scryptAsync(password, salt, expectedKey.length, {
-      N: parsedN,
-      r: parsedR,
-      p: parsedP,
-      maxmem: MAXMEM,
-    });
+    let derivedKey: Buffer;
+    try {
+      derivedKey = await scryptAsync(password, salt, expectedKey.length, {
+        N: parsedN,
+        r: parsedR,
+        p: parsedP,
+        maxmem: MAXMEM,
+      });
+    } catch {
+      return false;
+    }
 
     if (derivedKey.length !== expectedKey.length) {
       return false;
