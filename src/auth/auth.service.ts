@@ -5,6 +5,16 @@ import { PasswordService } from './password.service.js';
 import { UsersService } from '../users/users.service.js';
 import type { PublicUser } from '../db/schema.js';
 import { randomBytes } from 'node:crypto';
+import { JwtService } from '@nestjs/jwt';
+import type { EnvironmentVariables } from '../config/env.validation.js';
+import { ConfigService } from '@nestjs/config';
+
+export type SignInResponse = {
+  accessToken: string;
+  tokenType: 'Bearer';
+  expiresIn: number;
+  user: PublicUser;
+};
 
 @Injectable()
 export class AuthService {
@@ -13,6 +23,8 @@ export class AuthService {
   constructor(
     private readonly passwordService: PasswordService,
     private readonly userService: UsersService,
+    private readonly jwtService: JwtService,
+    private readonly configService: ConfigService<EnvironmentVariables, true>,
   ) {
     this.dummyHash = this.passwordService.hash(randomBytes(32).toString('hex'));
   }
@@ -31,7 +43,7 @@ export class AuthService {
     return result;
   }
 
-  async signIn({ email, password }: SignInDto): Promise<PublicUser> {
+  async signIn({ email, password }: SignInDto): Promise<SignInResponse> {
     const found = await this.userService.findCredentialsByEmail(email);
 
     const storedHash = found?.passwordHash ?? (await this.dummyHash);
@@ -41,6 +53,18 @@ export class AuthService {
     if (!found?.passwordHash || !isValid) {
       throw new UnauthorizedException('Invalid email or password');
     }
-    return found.user;
+
+    const payload = { sub: found.user.id, email: found.user.email };
+
+    const accessToken = await this.jwtService.signAsync(payload);
+
+    return {
+      accessToken,
+      tokenType: 'Bearer',
+      expiresIn: this.configService.get('JWT_EXPIRES_IN_SECONDS', {
+        infer: true,
+      }),
+      user: found.user,
+    };
   }
 }

@@ -1,5 +1,5 @@
 import { Body, Controller, HttpCode, HttpStatus, Post } from '@nestjs/common';
-import { AuthService } from './auth.service.js';
+import { AuthService, type SignInResponse } from './auth.service.js';
 import { SignUpDto } from './dto/sign-up.dto.js';
 import { SignInDto } from './dto/sign-in.dto.js';
 import type { PublicUser } from '../db/schema.js';
@@ -15,7 +15,7 @@ export class AuthController {
 
   @HttpCode(HttpStatus.OK)
   @Post('sign-in')
-  signIn(@Body() body: SignInDto): Promise<PublicUser> {
+  signIn(@Body() body: SignInDto): Promise<SignInResponse> {
     return this.authService.signIn(body);
   }
 }
