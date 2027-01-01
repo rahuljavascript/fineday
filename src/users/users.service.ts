@@ -53,7 +53,10 @@ export class UsersService {
     email: string,
   ): Promise<{ user: PublicUser; passwordHash: string | null } | undefined> {
     const [row] = await this.db
-      .select()
+      .select({
+        ...publicUserColumns,
+        passwordHash: users.passwordHash,
+      })
       .from(users)
       .where(eq(users.email, email));
 
